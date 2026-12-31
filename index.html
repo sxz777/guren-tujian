@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>古人图鉴 · 你像哪位历史人物</title>
+<meta name="description" content="12 道题，12 位历史人物，8 个选择维度。看看古人里，谁和你最像。" />
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" />
+<style>
+  :root{
+    --paper:#f4ece0;
+    --paper-2:#efe5d6;
+    --card:#fffdf8;
+    --ink:#211f1b;
+    --ink-2:#4a463f;
+    --ink-3:#837d72;
+    --gold:#a9855b;
+    --gold-soft:#c9b28c;
+    --seal:#b03f2d;
+    --line:rgba(33,31,27,.12);
+    --line-2:rgba(33,31,27,.07);
+    --shadow:0 1px 2px rgba(48,38,24,.05), 0 12px 32px -18px rgba(48,38,24,.35);
+    --serif:"Noto Serif SC","Songti SC","Source Han Serif SC",serif;
+    --sans:"Noto Sans SC","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:var(--sans);
+    color:var(--ink);
+    background:
+      radial-gradient(120% 60% at 80% -10%, #fbf6eb 0%, rgba(251,246,235,0) 60%),
+      radial-gradient(90% 50% at 0% 100%, #eee2cf 0%, rgba(238,226,207,0) 55%),
+      var(--paper);
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.7;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+    background-image:repeating-linear-gradient(0deg, rgba(120,100,70,.045) 0 1px, transparent 1px 3px);
+  }
+  #app{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:0 20px 56px;min-height:100vh}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  ::selection{background:#e7d9bf}
+
+  /* ===== 通用件 ===== */
+  .seal{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:56px;height:56px;border-radius:6px;
+    background:var(--seal);color:#fff5e9;
+    font-family:var(--serif);font-weight:700;line-height:1;
+    box-shadow:0 2px 10px -4px rgba(176,63,45,.7);
+  }
+  .seal span{display:grid;grid-template-columns:1fr 1fr;gap:1px;font-size:15px;letter-spacing:0;padding:4px}
+  .seal span i{font-style:normal;display:block;text-align:center}
+  .kicker{
+    font-family:var(--serif);font-size:11px;letter-spacing:.28em;color:var(--gold);
+    text-transform:uppercase;
+  }
+  .hr{height:1px;background:linear-gradient(90deg,var(--line),rgba(33,31,27,0));margin:26px 0}
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:5px 11px;border-radius:999px;border:1px solid var(--line);
+    font-size:12px;color:var(--ink-2);background:rgba(255,253,248,.7);
+  }
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;padding:15px 18px;border-radius:14px;
+    background:var(--ink);color:#f8f2e6;
+    font-size:15px;font-weight:500;letter-spacing:.04em;
+    box-shadow:0 10px 24px -14px rgba(33,31,27,.9);
+    transition:transform .16s ease, opacity .16s ease;
+  }
+  .btn:active{transform:translateY(1px) scale(.995)}
+  .btn.ghost{background:rgba(255,253,248,.8);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  .btn.gold{background:linear-gradient(135deg,#b08a58,#8f6c3f);color:#fff8ec}
+  .btn.sm{width:auto;padding:10px 16px;font-size:13px;border-radius:11px}
+  .btn[disabled]{opacity:.45}
+  .card{
+    background:var(--card);border:1px solid var(--line-2);border-radius:18px;
+    padding:20px 18px;box-shadow:var(--shadow);
+  }
+  .muted{color:var(--ink-3);font-size:12.5px;line-height:1.75}
+  .serif{font-family:var(--serif)}
+
+  /* ===== 首页 ===== */
+  .hero{padding:34px 0 8px}
+  .hero-top{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+  .hero-top .who{font-family:var(--serif);font-size:13px;letter-spacing:.2em;color:var(--ink-2)}
+  .hero-top .who b{display:block;font-weight:700;font-size:15px;letter-spacing:.08em;color:var(--ink)}
+  h1.title{
+    font-family:var(--serif);font-weight:900;font-size:34px;line-height:1.35;
+    letter-spacing:.02em;margin:0 0 14px;
+  }
+  h1.title em{font-style:normal;color:var(--seal)}
+  .lead{font-size:14px;color:var(--ink-2);line-height:1.9;margin:0 0 20px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+  .startbox{margin:6px 0 10px}
+  .startbox .hintline{text-align:center;font-size:11.5px;color:var(--ink-3);margin-top:10px;letter-spacing:.04em}
+  .sec-title{
+    display:flex;align-items:center;gap:10px;margin:36px 0 14px;
+    font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:.06em;
+  }
+  .sec-title::after{content:"";flex:1;height:1px;background:var(--line)}
+  .num-list{counter-reset:s;margin:0;padding:0;list-style:none}
+  .num-list li{
+    counter-increment:s;position:relative;padding:13px 0 13px 34px;
+    border-bottom:1px dashed var(--line-2);font-size:13.5px;color:var(--ink-2);line-height:1.8;
+  }
+  .num-list li:last-child{border-bottom:none}
+  .num-list li::before{
+    content:counter(s,decimal-leading-zero);position:absolute;left:0;top:13px;
+    font-family:var(--serif);font-size:12px;color:var(--gold-soft);letter-spacing:.05em;
+  }
+  .more li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line-2)}
+  .more li:last-child{border-bottom:none}
+  .more .nm{font-family:var(--serif);font-size:14px}
+  .more .st{font-size:11px;color:var(--ink-3);border:1px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap}
+  .foot{margin-top:34px;text-align:center;font-size:11px;color:var(--ink-3);line-height:1.9}
+  .foot a{color:var(--ink-3);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+  /* ===== 性别选择 ===== */
+  .step-head{padding:26px 0 6px}
+  .step-head .kicker{margin-bottom:8px}
+  .step-head h2{font-family:var(--serif);font-size:22px;font-weight:700;margin:0 0 10px;letter-spacing:.02em}
+  .gender-list{display:grid;gap:10px;margin:18px 0 14px}
+  .gitem{
+    display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+    padding:16px;border-radius:15px;border:1px solid var(--line);background:rgba(255,253,248,.85);
+    transition:.16s;
+  }
+  .gitem:active{transform:scale(.99)}
+  .gitem .g-ic{
+    width:38px;height:38px;flex:0 0 38px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-size:16px;background:var(--paper-2);color:var(--gold);
+  }
+  .gitem .g-t{font-family:var(--serif);font-size:15px;font-weight:700}
+  .gitem .g-d{font-size:11.5px;color:var(--ink-3);line-height:1.5}
+  .gitem.on{border-color:var(--gold);background:#fffaf0;box-shadow:0 0 0 3px rgba(169,133,91,.12)}
+
+  /* ===== 答题 ===== */
+  .q-top{position:sticky;top:0;z-index:5;padding:14px 0 10px;background:linear-gradient(180deg,var(--paper) 62%,rgba(244,236,224,0))}
+  .q-meta{display:flex;align-items:baseline;justify-content:space-between;font-family:var(--serif);font-size:12px;color:var(--ink-3);letter-spacing:.1em}
+  .q-meta b{color:var(--ink);font-size:15px}
+  .bar{height:3px;background:rgba(33,31,27,.08);border-radius:99px;overflow:hidden;margin-top:10px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#c0a173,#8f6c3f);border-radius:99px;transition:width .3s ease}
+  .q-body{padding:22px 0 6px;animation:rise .32s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .q-text{font-family:var(--serif);font-size:20px;font-weight:700;line-height:1.65;margin:0 0 20px;letter-spacing:.01em}
+  .opts{display:grid;gap:10px}
+  .opt{
+    display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;
+    padding:15px 16px;border-radius:14px;border:1px solid var(--line);
+    background:rgba(255,253,248,.9);font-size:14px;line-height:1.7;color:var(--ink);
+    transition:.15s;
+  }
+  .opt .mk{
+    flex:0 0 20px;width:20px;height:20px;border-radius:50%;border:1px solid var(--gold-soft);
+    font-size:10px;display:flex;align-items:center;justify-content:center;color:var(--gold);margin-top:1px;
+  }
+  .opt:active{transform:scale(.994)}
+  .opt.on{border-color:var(--gold);background:#fffaf0;box-shadow:0 0 0 3px rgba(169,133,91,.12)}
+  .backline{margin-top:18px;display:flex;justify-content:space-between;align-items:center}
+  .link{font-size:12.5px;color:var(--ink-3);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+  /* ===== 生成中 ===== */
+  .loading{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px}
+  .ink-ring{width:96px;height:96px;border-radius:50%;position:relative}
+  .ink-ring::before,.ink-ring::after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid rgba(169,133,91,.5);animation:pulse 2.4s ease-in-out infinite}
+  .ink-ring::after{animation-delay:1.2s}
+  @keyframes pulse{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.45);opacity:0}}
+  .ink-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:15px;color:var(--gold);letter-spacing:.2em}
+  .loading .txt{font-family:var(--serif);font-size:14px;color:var(--ink-2);letter-spacing:.08em}
+  .loading .sub{font-size:11.5px;color:var(--ink-3)}
+
+  /* ===== 结果 ===== */
+  .res-head{padding:28px 0 6px;text-align:center;position:relative}
+  .res-head .kicker{margin-bottom:14px}
+  .figname{
+    font-family:var(--serif);font-size:40px;font-weight:900;letter-spacing:.18em;
+    margin:0 0 6px;text-indent:.18em;line-height:1.3;
+  }
+  .figera{font-size:12px;color:var(--ink-3);letter-spacing:.16em;margin-bottom:16px}
+  .score-wrap{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:16px}
+  .score{font-family:var(--serif);font-size:30px;font-weight:900;color:var(--seal);line-height:1}
+  .score small{font-size:13px;font-weight:600}
+  .score-lb{font-size:11.5px;color:var(--ink-3);letter-spacing:.1em;text-align:left;line-height:1.5}
+  .figdef{
+    font-family:var(--serif);font-size:15.5px;line-height:1.9;color:var(--ink);
+    margin:0 auto 16px;max-width:400px;
+  }
+  .figdef::before{content:"「"}
+  .figdef::after{content:"」"}
+  .tags{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:8px}
+  .chapter{padding:22px 0 4px}
+  .ch-h{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+  .ch-h .n{font-family:var(--serif);font-size:11px;color:var(--gold-soft);letter-spacing:.12em}
+  .ch-h h3{font-family:var(--serif);font-size:16px;font-weight:700;margin:0;letter-spacing:.04em}
+  .ch-h .note{font-size:10.5px;color:var(--ink-3);margin-left:auto}
+  .dims{display:grid;gap:11px;margin-top:4px}
+  .dim{display:grid;grid-template-columns:52px 1fr 38px;align-items:center;gap:10px;font-size:12.5px}
+  .dim .dn{color:var(--ink-2);letter-spacing:.06em}
+  .dim .dt{height:5px;background:rgba(33,31,27,.08);border-radius:99px;overflow:hidden}
+  .dim .dt i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#d8c3a0,#a9855b)}
+  .dim .dv{font-family:var(--serif);font-size:11.5px;color:var(--ink-3);text-align:right}
+  .dim.top .dn{color:var(--ink);font-weight:700}
+  .dim.top .dt i{background:linear-gradient(90deg,#c08a6f,#a2462f)}
+  .points{display:grid;gap:10px}
+  .pt{display:flex;gap:11px;align-items:flex-start;font-size:14px;line-height:1.8;color:var(--ink-2)}
+  .pt .dot{flex:0 0 5px;width:5px;height:5px;border-radius:50%;background:var(--gold);margin-top:9px}
+  .body-p{font-size:14px;line-height:1.95;color:var(--ink-2);margin:0 0 10px}
+  .rest{
+    border-left:2px solid var(--gold-soft);padding:2px 0 2px 14px;margin:14px 0 0;
+    font-family:var(--serif);font-size:14px;line-height:1.9;color:var(--ink);
+  }
+  .wish{display:grid;gap:12px}
+  .wish div{
+    font-family:var(--serif);font-size:15px;line-height:1.85;color:var(--ink);
+    padding-left:18px;position:relative;
+  }
+  .wish div::before{content:"·";position:absolute;left:4px;color:var(--gold);top:0}
+  .similar{display:grid;gap:8px}
+  .sim-row{display:flex;align-items:center;justify-content:space-between;font-size:13px;padding:9px 0;border-bottom:1px dashed var(--line-2)}
+  .sim-row:last-child{border-bottom:none}
+  .sim-row .s-n{font-family:var(--serif)}
+  .sim-row .s-v{font-size:11.5px;color:var(--ink-3)}
+
+  /* 锁定 */
+  .lockwrap{position:relative;margin-top:6px;border-radius:14px;overflow:hidden}
+  .lockwrap .blur{filter:blur(5.5px);opacity:.75;pointer-events:none;user-select:none;padding:4px 2px}
+  .lockwrap .veil{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    background:linear-gradient(180deg,rgba(244,236,224,.55),rgba(244,236,224,.9));
+    font-family:var(--serif);font-size:12.5px;color:var(--ink-2);letter-spacing:.08em;
+  }
+  .lockwrap .veil em{font-style:normal;font-size:11px;color:var(--ink-3);letter-spacing:.04em}
+  .lockico{width:26px;height:26px;border-radius:50%;border:1px solid var(--gold-soft);display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:12px}
+
+  .unlock-card{
+    margin:26px 0 8px;padding:20px 18px;border-radius:18px;
+    background:linear-gradient(160deg,#fffdf8,#f8efe0);
+    border:1px solid rgba(169,133,91,.35);box-shadow:var(--shadow);text-align:center;
+  }
+  .unlock-card h4{font-family:var(--serif);font-size:16.5px;margin:0 0 8px;letter-spacing:.04em}
+  .unlock-card p{font-size:12.5px;color:var(--ink-3);line-height:1.8;margin:0 0 16px}
+  .price{font-family:var(--serif);font-size:26px;font-weight:900;color:var(--seal)}
+  .price small{font-size:12px;font-weight:500;color:var(--ink-3);margin-left:4px}
+  .res-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+
+  /* 弹窗 */
+  .modal{
+    position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;
+    background:rgba(28,24,18,.42);backdrop-filter:blur(3px);
+    animation:fade .2s ease both;padding:0;
+  }
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .sheet{
+    width:100%;max-width:540px;background:var(--card);
+    border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));
+    animation:up .26s cubic-bezier(.2,.8,.3,1) both;max-height:88vh;overflow:auto;
+  }
+  @keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+  .sheet h3{font-family:var(--serif);font-size:18px;margin:0 0 6px;letter-spacing:.04em}
+  .sheet .sd{font-size:12.5px;color:var(--ink-3);line-height:1.8;margin:0 0 18px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:11.5px;color:var(--ink-3);letter-spacing:.1em;margin-bottom:6px}
+  .field input,.field select{
+    width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
+    background:#fff;font-family:inherit;font-size:14px;color:var(--ink);outline:none;
+  }
+  .field input:focus,.field select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(169,133,91,.12)}
+  .code-line{display:flex;gap:8px}
+  .code-line input{flex:1;letter-spacing:.14em;font-family:var(--serif);text-transform:uppercase}
+  .steps{display:grid;gap:12px;margin:0 0 18px;padding:0;list-style:none}
+  .steps li{display:flex;gap:10px;font-size:13px;line-height:1.8;color:var(--ink-2)}
+  .steps li b{
+    flex:0 0 20px;width:20px;height:20px;border-radius:50%;background:var(--paper-2);color:var(--gold);
+    font-size:11px;font-family:var(--serif);display:flex;align-items:center;justify-content:center;margin-top:2px;
+  }
+  .wxtag{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:13px 14px;border-radius:12px;background:var(--paper-2);font-size:13px;
+  }
+  .wxtag b{font-family:var(--serif);letter-spacing:.06em}
+  .toast{
+    position:fixed;left:50%;bottom:14%;transform:translateX(-50%);
+    background:rgba(33,31,27,.92);color:#f7f0e3;padding:10px 18px;border-radius:999px;
+    font-size:12.5px;z-index:99;animation:fade .18s ease both;max-width:80%;text-align:center;
+  }
+
+  /* 海报 */
+  .poster-ov{position:fixed;inset:0;z-index:60;background:rgba(24,20,15,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:14px}
+  .poster-ov img{max-width:100%;max-height:72vh;border-radius:10px;box-shadow:0 20px 60px -20px #000}
+  .poster-tip{color:#f0e6d4;font-size:12px;text-align:center;line-height:1.8}
+  .poster-btns{display:flex;gap:10px}
+  .poster-ov .btn.sm{background:#f5eddf;color:#211f1b}
+
+  /* 后台 */
+  .adm{padding:24px 0}
+  .adm h2{font-family:var(--serif);font-size:20px;margin:0 0 6px}
+  .adm .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;letter-spacing:.06em}
+  .code-list{margin-top:10px;display:grid;gap:8px;max-height:220px;overflow:auto}
+  .code-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:10px;background:var(--paper-2);font-size:13px}
+  .code-row .k{font-family:ui-monospace,Menlo,monospace;letter-spacing:.1em}
+  .code-row .u{font-size:11px;color:var(--seal)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+  @media (min-width:560px){
+    h1.title{font-size:38px}
+    .figname{font-size:46px}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ==================================================================
+   古人图鉴 · 趣味历史人物人格测试
+   单文件版本｜数据在下方 FIGURES / QUESTIONS 中，可直接增改
+   ================================================================== */
+
+/* ---------- 维度 ---------- */
+const DIMS = [
+  {k:'jue', n:'决断', good:'敢拍板'},
+  {k:'mou', n:'谋略', good:'先算后动'},
+  {k:'ren', n:'仁厚', good:'把人当人'},
+  {k:'feng',n:'锋芒', good:'不怕露锐'},
+  {k:'yin', n:'隐忍', good:'能等能扛'},
+  {k:'bian',n:'变通', good:'会绕路'},
+  {k:'dan', n:'担当', good:'扛得住事'},
+  {k:'ya',  n:'风雅', good:'对美有要求'}
+];
+const DK = DIMS.map(d => d.k);
+
+/* ---------- 人物库 ---------- */
+const FIGURES = [
+  {
+    name:'诸葛亮', era:'三国 · 蜀汉丞相', g:'m',
+    vec:{jue:82,mou:98,ren:78,feng:52,yin:82,bian:70,dan:96,ya:74},
+    def:'把一件难事拆成一万步，然后一步一步走完。',
+    bio:'二十七岁出山，此后半生都在替一个弱国算账。他的厉害不在于奇谋，而在于把混乱整理成条目，把条目排成日程，然后一年一年熬下去。',
+    points:['能把复杂局面拆成可执行的台阶','对承诺有超长的耐力','冷静底下仍留着温度'],
+    social:'朋友遇到麻烦第一个想到你，因为你不劝人，只给方案。代价是你常把别人的事搬进自己的清单，深夜还在替他们算。',
+    rest:'你不必每次都做那个把所有人送上岸的人。',
+    wishes:['先把该做的做对，再谈做得漂亮','你可以慢一点，天塌不下来','留一件只为自己做的事']
+  },
+  {
+    name:'苏轼', era:'北宋 · 文豪', g:'m',
+    vec:{jue:66,mou:74,ren:88,feng:70,yin:66,bian:96,dan:76,ya:98},
+    def:'被生活反复按下，仍能把日子过出滋味。',
+    bio:'一生被贬到地图的边缘，却在每一处都开出一桌饭、一群朋友、一叠诗稿。他的底色不是"豁达"两个字，是极强的复原力。',
+    points:['低谷里仍保留生活感','把人当人，不把人当资源','兴趣多到足以自救'],
+    social:'你是聊天时最会化解尴尬的那个，气氛一冷你就能接住。只是你也常用"没事"把情绪就地掩埋，久了连自己都信了。',
+    rest:'允许自己有一次不想开解任何人。',
+    wishes:['把日子过成自己的样子','难过就说难过，不必马上想开','好吃的先吃，别等来日']
+  },
+  {
+    name:'李白', era:'唐 · 诗人', g:'m',
+    vec:{jue:88,mou:58,ren:66,feng:98,yin:44,bian:84,dan:62,ya:96},
+    def:'先信自己，再谈条件；世界要么让路，要么绕开。',
+    bio:'他把才华当通行证，一路写诗一路远行。世人说他不懂世故，其实是他在权衡之后，不愿意把命换成稳妥。',
+    points:['对自己的判断很敢下注','天生带光，能点亮场合','不为讨好而修改自己'],
+    social:'你在人群里显眼，容易成为话题中心。直率让人痛快，偶尔也让人受不住；你总是事后才想起对方脸色变了。',
+    rest:'不是每次出场都需要赢得漂亮。',
+    wishes:['先痛快，再从容','锋芒不必磨平，只需学会收','远方比评价重要']
+  },
+  {
+    name:'王阳明', era:'明 · 心学大家', g:'m',
+    vec:{jue:84,mou:86,ren:80,feng:74,yin:88,bian:66,dan:94,ya:70},
+    def:'想明白就去做，做不到就回来再想。',
+    bio:'贬到龙场，在几乎什么都没有的地方，把学问想通了。他的路数是不跟概念纠缠，直接回到"此刻你该怎么做"。',
+    points:['知行合一，不给拖延留门','绝境里能自己给自己答案','对自己诚实得近乎苛刻'],
+    social:'别人问"我该怎么办"，你会反问"你其实想怎么办"。你的清醒让人清醒，也让人不敢在你面前演。',
+    rest:'你对自己的要求，可以比道理松一点。',
+    wishes:['先做，再谈懂不懂','心里有答案就别到处问','允许事情不完美地完成']
+  },
+  {
+    name:'岳飞', era:'南宋 · 名将', g:'m',
+    vec:{jue:90,mou:74,ren:82,feng:80,yin:90,bian:38,dan:98,ya:58},
+    def:'认定的事守到底，代价落在自己身上也认。',
+    bio:'治军严明，冻死不拆屋、饿死不掳掠。他先把规矩刻在自己身上，所以别人肯跟着他走。',
+    points:['底线极硬，不拿原则换方便','用行动而不是口号带队','能忍住漫长的苦'],
+    social:'朋友知道你应下的事一定做到，所以敢把要紧事交给你。但你也会为一句"应该"把自己逼到没有退路。',
+    rest:'忠于职责很好，别忘了忠于自己的限度。',
+    wishes:['守住底线，也守住自己','有些仗不必一个人打','该放下的，真的放下']
+  },
+  {
+    name:'张良', era:'西汉 · 谋士', g:'m',
+    vec:{jue:60,mou:96,ren:74,feng:46,yin:92,bian:94,dan:70,ya:84},
+    def:'不争一时的面子，只算最后的局面。',
+    bio:'从刺秦的莽撞少年，长成能进能退的谋士。事业成后主动退场，是他一生最漂亮的一步棋。',
+    points:['看得远，愿意用时间换空间','能屈能伸，不为面子较劲','懂得在最高处收手'],
+    social:'你不抢话，但最后的决定常按你的意思走。你习惯藏在方案背后，久了别人会以为你没有意见。',
+    rest:'你可以把想法说出来，不必总让它悄悄生效。',
+    wishes:['谋事在人，成事在天，别把自己算进去','退一步不是输','值得被看见，而不只是有效']
+  },
+  {
+    name:'李清照', era:'宋 · 词人', g:'f',
+    vec:{jue:70,mou:86,ren:78,feng:88,yin:80,bian:72,dan:76,ya:98},
+    def:'用极细的感知，把疼和好都认得分明。',
+    bio:'前半生赌书泼茶，后半生流离失所。她的词里没有大话，只有分寸极准的细节，把一生写成了证词。',
+    points:['读得懂别人没说出口的部分','能把情绪变成作品','对好东西有不肯将就的品味'],
+    social:'你是朋友里最早察觉气氛不对的那个。代价是你比谁都容易累，因为你在替所有人感受。',
+    rest:'不是每种情绪都需要你仔细拆开。',
+    wishes:['细腻是天赋，不是负担','写下来，比反复想更好','好的东西，值得你挑剔']
+  },
+  {
+    name:'上官婉儿', era:'唐 · 女官', g:'f',
+    vec:{jue:84,mou:94,ren:66,feng:86,yin:78,bian:92,dan:80,ya:88},
+    def:'在缝隙里长成大树，靠的是脑子与分寸。',
+    bio:'从掖庭奴婢做到执掌诏命，一生在权力的正中写文章。她的生存术不是硬碰，而是把每一次表态都算准。',
+    points:['对表达的准度有洁癖','极懂分寸与场合','逆境里也能持续增值'],
+    social:'你知道什么话在什么场合说最有效，能替朋友把话说得体面。只是这份精准会让人觉得你"总在算"。',
+    rest:'偶尔说一句不带计算的话，也没关系。',
+    wishes:['分寸是护身，不是牢笼','才华会替你说话','不必人人都懂，懂你的人足够']
+  },
+  {
+    name:'班昭', era:'东汉 · 史家', g:'f',
+    vec:{jue:64,mou:88,ren:88,feng:52,yin:92,dan:88,bian:62,ya:80},
+    def:'接过别人没做完的事，安静地做完。',
+    bio:'兄长未竟的《汉书》，由她续成。她不喧哗，只是把一件大事一寸一寸补全，补完之后也没多说什么。',
+    points:['耐力惊人，能接长期的活','对"传承"有天然责任感','安静但一点不含糊'],
+    social:'你是团队里那种"有你在就放心"的人。你很少邀功，久到别人真的会忘记这些是你做的。',
+    rest:'做完之后，记得说一句是你做的。',
+    wishes:['把事做完，也把名留下','慢不是弱，是稳','传承重要，你自己也重要']
+  },
+  {
+    name:'花木兰', era:'北朝 · 巾帼', g:'f',
+    vec:{jue:92,mou:70,ren:84,feng:84,yin:86,dan:96,bian:56,ya:62},
+    def:'该我上的时候我上，不图名，只为把人护住。',
+    bio:'替父从军，十二年无人识破。她的选择里没有豪言，只有一个念头：家里需要有人去。',
+    points:['扛事不推，先站上去','执行力强，说走就走','不靠身份，只靠表现'],
+    social:'你是那种"行，我来"的人，朋友自动默认你能搞定。也正因如此，你的累常常没人问一句。',
+    rest:'你可以先问一句"为什么是我"。',
+    wishes:['能扛是本事，会求助也是','不必每次都当站出来的人','功劳可以领，不必都让']
+  },
+  {
+    name:'谢道韫', era:'东晋 · 才女', g:'f',
+    vec:{jue:78,mou:84,ren:70,feng:90,yin:70,bian:88,dan:74,ya:96},
+    def:'一句话就能定住场面，靠的是才气与底气。',
+    bio:'"未若柳絮因风起"，一句压倒满座。后来乱军之中她持刃护人——才气底下，是有硬骨头的。',
+    points:['语言有锋，能一句定调','审美好，品味自带门槛','柔中带刚，不轻易退让'],
+    social:'你说话好听又准，朋友爱听你的评价。但你的一句"还行"，会让人反复琢磨半天。',
+    rest:'你可以少评一句，多陪一会。',
+    wishes:['才华不必谦虚到消失','锋利用在值得的地方','你比你以为的更硬气']
+  },
+  {
+    name:'武则天', era:'唐 · 女皇', g:'f',
+    vec:{jue:98,mou:92,ren:58,feng:94,yin:84,bian:86,dan:92,ya:76},
+    def:'想要的位置就去拿，代价我认。',
+    bio:'从才人一路走到皇帝，走的是没人走过的路。她不是不怕，是怕也照走。',
+    points:['决断极快，不做无谓内耗','对目标有近乎狠的专注','不在意别人怎么看'],
+    social:'你不喜欢反复讨论，喜欢直接定结果。跟你共事很高效，但你的强势会让柔和的人不敢开口。',
+    rest:'有些事不必赢，也可以只是经历。',
+    wishes:['想要就去拿，拿稳了再谈温柔','狠要留给目标，不要留给人','允许自己有软的时候']
+  }
+];
+
+/* ---------- 题目 ---------- */
+const QUESTIONS = [
+  { q:'团队项目没人牵头，气氛有点僵。你会：',
+    o:[ {t:'直接站出来把分工定好，先让事情动起来', w:{jue:2,dan:2}},
+        {t:'先私下摸清每个人的想法，再拿方案', w:{mou:2,bian:1}},
+        {t:'等有人领头，我把分到的那部分做到最好', w:{yin:2,dan:1}},
+        {t:'先约大家吃个饭，把气氛弄顺再说', w:{ren:2,ya:1}} ]},
+  { q:'你的想法被人当众否定了。',
+    o:[ {t:'当场把逻辑再讲一遍，讲到他没话说', w:{feng:2,jue:1}},
+        {t:'笑着接住，回去做一份更完整的版本', w:{yin:2,mou:1}},
+        {t:'先问清楚他到底在担心什么', w:{ren:2,mou:1}},
+        {t:'不在这个场合争，换个时机再说', w:{bian:2,yin:1}} ]},
+  { q:'完全空闲的一天，你更想怎样过？',
+    o:[ {t:'写点东西、看展、听一整天音乐', w:{ya:2,ren:1}},
+        {t:'去爬山或者练一场，把身体用到透', w:{feng:2,dan:1}},
+        {t:'整理房间，把计划表重新排一遍', w:{mou:2,yin:1}},
+        {t:'陪家人朋友做饭聊天，不干"正事"', w:{ren:2,ya:1}} ]},
+  { q:'有人请你帮一件你并不擅长的事。',
+    o:[ {t:'先答应，边学边做', w:{dan:2,jue:1}},
+        {t:'直说不会，然后推荐更合适的人', w:{ren:2,bian:1}},
+        {t:'帮，但先把边界和范围划清楚', w:{mou:2,yin:1}},
+        {t:'看关系远近再决定', w:{bian:2,ren:1}} ]},
+  { q:'你最难忍受的是：',
+    o:[ {t:'说话含糊，反复改口', w:{jue:2,feng:1}},
+        {t:'自己的价值被当成理所当然', w:{feng:2,yin:1}},
+        {t:'有人被忽视、被冷落', w:{ren:2,ya:1}},
+        {t:'规则卡死，一点余地都不留', w:{bian:2,feng:1}} ]},
+  { q:'一个长期目标迟迟没有进展。',
+    o:[ {t:'加大投入，先把节点定死', w:{jue:2,dan:1}},
+        {t:'拆成更小的步子，慢慢磨', w:{yin:2,mou:1}},
+        {t:'换一条路试试，不必死守原方案', w:{bian:2,feng:1}},
+        {t:'停下来想清楚，这条路是不是我真想要的', w:{ya:2,mou:1}} ]},
+  { q:'冲突升级，你的本能反应是：',
+    o:[ {t:'把话挑明，当面解决', w:{feng:2,jue:1}},
+        {t:'先降温，事后单独找他谈', w:{bian:2,ren:1}},
+        {t:'退一步不掺和，守好自己那块', w:{yin:2,dan:1}},
+        {t:'找个第三方来评理', w:{ren:1,mou:2}} ]},
+  { q:'你更看重一个人的：',
+    o:[ {t:'能力与结果', w:{jue:2,feng:1}},
+        {t:'可靠与担当', w:{dan:2,yin:1}},
+        {t:'温度与善意', w:{ren:2,ya:1}},
+        {t:'想法与趣味', w:{ya:2,bian:1}} ]},
+  { q:'面对一条你觉得不合理的规则。',
+    o:[ {t:'先照做，一边做一边看能不能改', w:{yin:2,dan:1}},
+        {t:'先弄清这条规则当初的用意', w:{mou:2}},
+        {t:'有时候绕过去效率更高', w:{bian:2,feng:1}},
+        {t:'当面提出来，不合理就该说', w:{feng:2,jue:1}} ]},
+  { q:'你的表达风格更接近：',
+    o:[ {t:'直给，信息密度高', w:{feng:2,jue:1}},
+        {t:'留白，用比喻和气氛', w:{ya:2,mou:1}},
+        {t:'温和，先照顾情绪再讲事', w:{ren:2,bian:1}},
+        {t:'少说，做出来给人看', w:{yin:2,dan:1}} ]},
+  { q:'一场聚会结束回家，你会：',
+    o:[ {t:'复盘自己有没有说错话', w:{mou:1,yin:2}},
+        {t:'反复想起最好玩的那一段', w:{ya:2,bian:1}},
+        {t:'想想谁需要后续跟进一下', w:{ren:2,dan:1}},
+        {t:'放下就完事，明天照常', w:{jue:2,feng:1}} ]},
+  { q:'你希望别人怎么记住你？',
+    o:[ {t:'靠得住', w:{dan:2,yin:1}},
+        {t:'有意思', w:{ya:2,bian:1}},
+        {t:'有本事', w:{feng:2,jue:1}},
+        {t:'有分寸，也有心', w:{ren:1,mou:2}} ]}
+];
+
+/* ---------- 配置（可在后台修改，存本地） ---------- */
+const LS_CFG = 'gr_cfg_v1';
+const LS_UNLOCK = 'gr_unlock_v1';
+const LS_LAST = 'gr_last_v1';
+const ADMIN_PASS = '9900';
+const DEMO_CODE = 'DEMO888';
+const CFG_DEFAULT = {
+  brand:'古人图鉴',
+  price:'9.9',
+  wechat:'请在后台上架前填写微信号',
+  posterNote:'微信搜索公众号 · 获取完整档案',
+  secret:'GR2026ATLAS',
+  seq:1
+};
+
+function loadCfg(){
+  try{
+    const raw = localStorage.getItem(LS_CFG);
+    if(!raw) return {...CFG_DEFAULT};
+    return {...CFG_DEFAULT, ...JSON.parse(raw)};
+  }catch(e){ return {...CFG_DEFAULT}; }
+}
+function saveCfg(c){
+  try{ localStorage.setItem(LS_CFG, JSON.stringify(c)); }catch(e){}
+}
+let CFG = loadCfg();
+
+/* ---------- 兑换码：本地算法校验，无需联网 ---------- */
+const ALPHA = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+function hash32(str){
+  let h = 2166136261;
+  for(let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = (h*16777619)>>>0; }
+  return h>>>0;
+}
+function check4(n){
+  const h = hash32(CFG.secret + '#' + n);
+  let s = '';
+  for(let i=0;i<4;i++){ s += ALPHA[(h >>> (i*5)) & 31]; }
+  return s;
+}
+function makeCode(n){
+  return 'GR' + String(n).padStart(4,'0') + '-' + check4(n);
+}
+function verifyCode(input){
+  const code = String(input||'').trim().toUpperCase().replace(/\s/g,'');
+  if(!code) return false;
+  if(code === DEMO_CODE) return true;
+  const m = code.match(/^GR(\d{1,6})-([0-9A-Z]{4})$/);
+  if(!m) return false;
+  const n = parseInt(m[1],10);
+  return check4(n) === m[2];
+}
+function isUnlocked(){
+  try{ return localStorage.getItem(LS_UNLOCK) === '1'; }catch(e){ return false; }
+}
+function setUnlocked(){
+  try{ localStorage.setItem(LS_UNLOCK,'1'); }catch(e){}
+}
+
+/* ---------- 状态 ---------- */
+const st = { gender:'all', qi:-1, answers:[], result:null, view:'home' };
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function sealHTML(){
+  return `<div class="seal"><span><i>古</i><i>人</i><i>图</i><i>鉴</i></span></div>`;
+}
+function toast(msg){
+  const d = document.createElement('div');
+  d.className='toast'; d.textContent = msg;
+  document.body.appendChild(d);
+  setTimeout(()=>{ d.style.transition='opacity .3s'; d.style.opacity='0'; }, 1400);
+  setTimeout(()=> d.remove(), 1800);
+}
+
+/* ================= 首页 ================= */
+function viewHome(){
+  st.view='home';
+  app.innerHTML = `
+    <div class="hero">
+      <div class="hero-top">
+        ${sealHTML()}
+        <div class="who"><b>${esc(CFG.brand)}</b>FIGURE ATLAS · ANCIENT ARCHIVE</div>
+      </div>
+      <h1 class="title">从古人的故事里<br>看见<em>你自己的样子</em></h1>
+      <p class="lead">12 道题，对应 12 位历史人物与 8 个选择维度。没有标准答案，也不用成为谁的翻版——只看看，隔着千年，谁和你最像。</p>
+      <div class="chips">
+        <span class="chip">12 位人物</span>
+        <span class="chip">8 维倾向</span>
+        <span class="chip">约 3 分钟</span>
+        <span class="chip">即出档案</span>
+      </div>
+      <div class="startbox">
+        <button class="btn" onclick="startTest()">开始测试 · 生成我的古人档案</button>
+        <div class="hintline">免费出人物与八维；完整解读可解锁</div>
+      </div>
+
+      <div class="sec-title">测试说明</div>
+      <div class="card">
+        <p class="muted" style="margin:0 0 14px">没有正确答案，请选择最接近真实反应的那一项，不要选"应该怎样"。第一遍直觉最准。</p>
+        <ul class="num-list" style="margin:0">
+          <li>先选一个更有代入感的方向，人物候选范围会随之变化，不影响计分。</li>
+          <li>12 道情境题，每题 4 个选项，可回看上一题。</li>
+          <li>提交后按你的选择权重，与人物档案做八维相近度比对。</li>
+          <li>结果仅供娱乐与自我观察，不构成心理测评或诊断。</li>
+        </ul>
+      </div>
+
+      <div class="sec-title">档案库一览</div>
+      <div class="card">
+        <ul class="more" style="margin:0;padding:0;list-style:none">
+          <li><span class="nm">诸葛亮 · 苏轼 · 李白</span><span class="st">谋略 / 风雅 / 锋芒</span></li>
+          <li><span class="nm">王阳明 · 岳飞 · 张良</span><span class="st">担当 / 隐忍 / 变通</span></li>
+          <li><span class="nm">李清照 · 上官婉儿 · 班昭</span><span class="st">感知 / 分寸 / 耐力</span></li>
+          <li><span class="nm">花木兰 · 谢道韫 · 武则天</span><span class="st">决断 / 才气 / 意志</span></li>
+        </ul>
+      </div>
+
+      <div class="sec-title">即将上架</div>
+      <div class="card">
+        <ul class="more" style="margin:0;padding:0;list-style:none">
+          <li><span class="nm">职场生存人格测试</span><span class="st">制作中</span></li>
+          <li><span class="nm">恋爱里的我是什么样</span><span class="st">制作中</span></li>
+          <li><span class="nm">你的古人前世 · 朝代篇</span><span class="st">制作中</span></li>
+        </ul>
+      </div>
+
+      <div class="foot">
+        <div>${esc(CFG.brand)} · 趣味测试，非心理诊断</div>
+        <div style="margin-top:6px"><a onclick="go('#/admin')">管理后台</a></div>
+      </div>
+    </div>`;
+  window.scrollTo(0,0);
+}
+
+/* ================= 第一步：方向 ================= */
+function startTest(){
+  st.qi=-1; st.answers=[]; st.result=null;
+  go('#/step');
+}
+function viewStep(){
+  st.view='step';
+  const gens = [
+    {k:'f', ic:'女', t:'女性人物优先', d:'从李清照、上官婉儿、花木兰等人物中寻找最像你的那一位'},
+    {k:'m', ic:'男', t:'男性人物优先', d:'从诸葛亮、苏轼、王阳明等人物中寻找最像你的那一位'},
+    {k:'all', ic:'皆', t:'不限性别', d:'打开完整人物库，纯粹按性格相近度匹配'}
+  ];
+  app.innerHTML = `
+    <div class="step-head">
+      <div class="kicker">Step 01 / 03</div>
+      <h2>档案映射偏好</h2>
+      <p class="lead" style="margin:0">选择你更有代入感的人物方向。</p>
+      <p class="muted" style="margin:8px 0 0">这只影响最终的人物候选范围，不影响答题内容与计分方式。</p>
+    </div>
+    <div class="gender-list">
+      ${gens.map(g=>`
+        <button class="gitem ${st.gender===g.k?'on':''}" onclick="pickGender('${g.k}')">
+          <div class="g-ic">${g.ic}</div>
+          <div><div class="g-t">${g.t}</div><div class="g-d">${g.d}</div></div>
+        </button>`).join('')}
+    </div>
+    <button class="btn" onclick="beginQuiz()">开始答题</button>
+    <div class="backline"><span class="link" onclick="go('#/')">返回首页</span><span class="muted">共 ${QUESTIONS.length} 题</span></div>
+  `;
+  window.scrollTo(0,0);
+}
+function pickGender(k){ st.gender=k; viewStep(); }
+function beginQuiz(){ st.qi=0; st.answers=new Array(QUESTIONS.length).fill(null); go('#/quiz'); }
+
+/* ================= 答题 ================= */
+function viewQuiz(){
+  st.view='quiz';
+  const q = QUESTIONS[st.qi];
+  const cur = st.answers[st.qi];
+  const pct = Math.round(((st.qi) / QUESTIONS.length) * 100);
+  app.innerHTML = `
+    <div class="q-top">
+      <div class="q-meta"><span>第 <b>${String(st.qi+1).padStart(2,'0')}</b> / ${QUESTIONS.length} 题</span><span>${esc(CFG.brand)}</span></div>
+      <div class="bar"><i style="width:${Math.max(pct,4)}%"></i></div>
+    </div>
+    <div class="q-body">
+      <h2 class="q-text">${esc(q.q)}</h2>
+      <div class="opts">
+        ${q.o.map((o,i)=>`
+          <button class="opt ${cur===i?'on':''}" onclick="answer(${i})">
+            <span class="mk">${'ABCD'[i]}</span><span>${esc(o.t)}</span>
+          </button>`).join('')}
+      </div>
+      <div class="backline">
+        <span class="link" onclick="${st.qi===0?"go('#/step')":"prevQ()"}">${st.qi===0?'← 返回上一步':'← 上一题'}</span>
+        <span class="muted">选择最接近真实反应的一项</span>
+      </div>
+    </div>`;
+  window.scrollTo(0,0);
+}
+function answer(i){
+  st.answers[st.qi]=i;
+  const btns = document.querySelectorAll('.opt');
+  btns.forEach((b,idx)=> b.classList.toggle('on', idx===i));
+  setTimeout(()=>{
+    if(st.qi < QUESTIONS.length-1){ st.qi++; viewQuiz(); }
+    else { location.hash = '#/loading'; }
+  }, 210);
+}
+function prevQ(){ if(st.qi>0){ st.qi--; viewQuiz(); } }
+
+/* ================= 计算 ================= */
+function runCompute(){
+  app.innerHTML = `
+    <div class="loading">
+      <div class="ink-ring"><b>校验</b></div>
+      <div class="txt">正在比对档案库…</div>
+      <div class="sub">十二份人物档案，八维相近度计算</div>
+    </div>`;
+  setTimeout(()=>{ renderResult(); }, 1600);
+}
+
+function computeResult(){
+  // 1. 原始权重
+  const raw = {}; DK.forEach(k=> raw[k]=0);
+  st.answers.forEach((ai,qi)=>{
+    if(ai==null) return;
+    const w = QUESTIONS[qi].o[ai].w;
+    Object.keys(w).forEach(k=>{ if(raw[k]!=null) raw[k]+=w[k]; });
+  });
+  const max = Math.max(1, ...DK.map(k=>raw[k]));
+  const userVec = {};
+  DK.forEach(k=> userVec[k] = Math.round((raw[k]/max)*100));
+
+  // 2. 相近度
+  const pool = FIGURES.filter(f => st.gender==='all' ? true : f.g === st.gender);
+  const scored = pool.map(f=>{
+    let sum=0;
+    DK.forEach(k=> sum += Math.abs(userVec[k] - f.vec[k]));
+    const mean = sum / DK.length;
+    let sim = 100 - mean*0.42;
+    sim = Math.max(74, Math.min(97, sim));
+    return {f, sim: Math.round(sim), diff:mean};
+  }).sort((a,b)=> b.sim - a.sim || a.diff - b.diff);
+
+  // 3. 维度排序
+  const dims = DK.map(k=>({k, v:userVec[k],
+    n:DIMS.find(d=>d.k===k).n, good:DIMS.find(d=>d.k===k).good
+  })).sort((a,b)=> b.v - a.v);
+
+  return {
+    figure: scored[0].f, sim: scored[0].sim,
+    similar: scored.slice(1,4),
+    userVec, dims,
+    tags: [`${dims[0].n}主导`, `${dims[1].n}为底`, `${dims[2].n}气质`],
+    date: new Date().toLocaleDateString('zh-CN')
+  };
+}
+
+/* ================= 结果 ================= */
+function renderResult(){
+  st.result = computeResult();
+  try{ localStorage.setItem(LS_LAST, JSON.stringify({gender:st.gender, answers:st.answers, ts:Date.now()})); }catch(e){}
+  viewResult();
+}
+
+function viewResult(){
+  st.view='result';
+  const r = st.result;
+  if(!r){ go('#/'); return; }
+  const unlocked = isUnlocked();
+
+  const lockedBlock = (inner, note) => unlocked ? inner : `
+    <div class="lockwrap">
+      <div class="blur">${inner}</div>
+      <div class="veil"><div class="lockico">锁</div><div>解锁后展开</div><em>${note}</em></div>
+    </div>`;
+
+  app.innerHTML = `
+    <div class="res-head">
+      <div class="kicker">Your Ancient Figure · 你的古人档案</div>
+      <h2 class="figname">${esc(r.figure.name)}</h2>
+      <div class="figera">${esc(r.figure.era)}</div>
+      <div class="score-wrap">
+        <div class="score">${r.sim}<small>%</small></div>
+        <div class="score-lb">与你的选择<br>相近程度</div>
+      </div>
+      <p class="figdef">${esc(r.figure.def)}</p>
+      <div class="tags">${r.tags.map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>
+    </div>
+
+    <!-- 01 -->
+    <div class="chapter">
+      <div class="ch-h"><span class="n">01</span><h3>你身上值得看见的部分</h3></div>
+      ${lockedBlock(`<p class="body-p">${esc(r.figure.bio)}</p>`, '完整人物画像')}
+    </div>
+
+    <!-- 02 -->
+    <div class="chapter">
+      <div class="ch-h"><span class="n">02</span><h3>八维选择倾向</h3><span class="note">只是本次侧重，非能力高低</span></div>
+      <div class="dims">
+        ${r.dims.map((d,i)=>`
+          <div class="dim ${i===0?'top':''}">
+            <span class="dn">${d.n}</span>
+            <span class="dt"><i style="width:${d.v}%"></i></span>
+            <span class="dv">${d.v}</span>
+          </div>`).join('')}
+      </div>
+      <p class="muted" style="margin-top:14px">最高的是「${r.dims[0].n}」（${r.dims[0].good}），最低的是「${r.dims[7].n}」。这不是评分表，只是一次选择的侧影。</p>
+    </div>
+
+    <!-- 03 -->
+    <div class="chapter">
+      <div class="ch-h"><span class="n">03</span><h3>从你的选择，看见你的亮点</h3></div>
+      ${lockedBlock(`
+        <div class="points">${r.figure.points.map(p=>`<div class="pt"><span class="dot"></span><span>${esc(p)}</span></div>`).join('')}</div>
+        <div class="rest">${esc(r.figure.rest)}</div>`, '3 个具体长处 + 一句留白提醒')}
+    </div>
+
+    <!-- 04 -->
+    <div class="chapter">
+      <div class="ch-h"><span class="n">04</span><h3>现实中的你</h3><span class="note">互动方式</span></div>
+      ${lockedBlock(`<p class="body-p">${esc(r.figure.social)}</p>`, '你在关系与团队里的样子')}
+    </div>
+
+    <!-- 05 -->
+    <div class="chapter">
+      <div class="ch-h"><span class="n">05</span><h3>把这份力量留给自己</h3><span class="note">长处也需要留白</span></div>
+      ${lockedBlock(`
+        <ul class="num-list" style="margin:0">
+          <li>先认出自己的长处，再谈修正。${esc(r.dims[0].n)}型的人最容易把它当成义务。</li>
+          <li>把「必须我来」换成「谁更合适」，每周至少一次。</li>
+          <li>给自己留一个不产出、不评价的时段，长度不重要，稳定更重要。</li>
+        </ul>`, '三条照顾自己的小建议')}
+    </div>
+
+    <!-- 06 -->
+    <div class="chapter">
+      <div class="ch-h"><span class="n">06</span><h3>给你的三句话</h3><span class="note">原创寄语</span></div>
+      ${lockedBlock(`<div class="wish">${r.figure.wishes.map(w=>`<div>${esc(w)}</div>`).join('')}</div>`, '三句只写给你看的话')}
+    </div>
+
+    <!-- 相近人物 -->
+    <div class="chapter">
+      <div class="ch-h"><span class="n">07</span><h3>与你气质相近的另外几位</h3></div>
+      ${unlocked
+        ? `<div class="similar">${r.similar.map(s=>`<div class="sim-row"><span class="s-n">${esc(s.f.name)}</span><span class="s-v">${esc(s.f.era)} · ${s.sim}%</span></div>`).join('')}</div>`
+        : `<div class="lockwrap"><div class="blur"><div class="similar">${r.similar.map(s=>`<div class="sim-row"><span class="s-n">${esc(s.f.name)}</span><span class="s-v">${esc(s.f.era)} · ${s.sim}%</span></div>`).join('')}</div></div>
+           <div class="veil"><div class="lockico">锁</div><div>解锁后揭晓</div><em>还有 ${r.similar.length} 位</em></div></div>`}
+    </div>
+
+    ${unlocked ? '' : `
+    <div class="unlock-card">
+      <h4>解锁完整档案</h4>
+      <p>含人物小传、3 个具体亮点、关系中的你、留白建议、三句寄语，以及 3 位相近人物。<br>一次解锁，本机永久可看。</p>
+      <div class="price">¥${esc(CFG.price)}<small>完整档案</small></div>
+      <div style="height:14px"></div>
+      <button class="btn gold" onclick="openUnlock()">输入兑换码 / 获取兑换码</button>
+    </div>`}
+
+    <div class="res-actions">
+      <button class="btn ghost sm" style="width:100%" onclick="showPoster()">生成分享海报</button>
+      <button class="btn ghost sm" style="width:100%" onclick="startTest()">重测一次</button>
+    </div>
+
+    <div class="foot">
+      <div>结果由你的 ${QUESTIONS.length} 次选择生成 · ${esc(r.date)}</div>
+      <div>趣味测试，不构成心理测评或诊断；人物解读为创作性诠释，非史实定论。</div>
+      <div style="margin-top:6px"><a onclick="go('#/')">回到首页</a></div>
+    </div>`;
+  window.scrollTo(0,0);
+}
+
+/* ================= 解锁弹窗 ================= */
+function openUnlock(){
+  const d = document.createElement('div');
+  d.className='modal'; d.id='unlockModal';
+  d.innerHTML = `
+    <div class="sheet">
+      <h3>解锁完整档案</h3>
+      <p class="sd">两种方式任选其一。解锁后本机永久可读，无需重复付费。</p>
+      <ul class="steps">
+        <li><b>1</b><span>添加客服微信，转账 ¥${esc(CFG.price)}，注明"古人图鉴"。</span></li>
+        <li><b>2</b><span>收到一串兑换码（形如 GR0001-XXXX）。</span></li>
+        <li><b>3</b><span>在下方输入兑换码，点解锁，立即展开全部章节。</span></li>
+      </ul>
+      <div class="wxtag" style="margin-bottom:16px">
+        <div><div style="font-size:11px;color:var(--ink-3);letter-spacing:.1em">客服微信</div><b>${esc(CFG.wechat)}</b></div>
+        <button class="btn sm ghost" onclick="copyText('${esc(CFG.wechat)}')">复制</button>
+      </div>
+      <div class="field">
+        <label>兑换码</label>
+        <div class="code-line">
+          <input id="codeInput" placeholder="GR0000-XXXX" autocomplete="off" />
+          <button class="btn sm" style="background:var(--ink)" onclick="tryUnlock()">解锁</button>
+        </div>
+      </div>
+      <p class="muted">兑换码区分大小写不敏感，请勿加空格。若提示无效，请联系客服补发。</p>
+      <div style="height:12px"></div>
+      <button class="btn ghost" onclick="closeModal()">先看看免费部分</button>
+    </div>`;
+  document.body.appendChild(d);
+  d.addEventListener('click', e=>{ if(e.target===d) closeModal(); });
+  setTimeout(()=>{ const i=document.getElementById('codeInput'); if(i) i.focus(); }, 220);
+}
+function closeModal(){ const m=document.getElementById('unlockModal'); if(m) m.remove(); }
+function tryUnlock(){
+  const v = document.getElementById('codeInput').value;
+  if(!v.trim()){ toast('请输入兑换码'); return; }
+  if(verifyCode(v)){
+    setUnlocked();
+    closeModal();
+    toast('解锁成功，档案已展开');
+    setTimeout(()=> viewResult(), 260);
+  }else{
+    toast('兑换码无效，请核对后重试');
+  }
+}
+function copyText(t){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(()=>toast('已复制'), ()=>fallbackCopy(t));
+  }else fallbackCopy(t);
+}
+function fallbackCopy(t){
+  const ta = document.createElement('textarea');
+  ta.value = t; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast('已复制'); }catch(e){ toast('复制失败，请手动选择'); }
+  ta.remove();
+}
+
+/* ================= 分享海报 ================= */
+function showPoster(){
+  const cv = drawPoster();
+  const url = cv.toDataURL('image/png');
+  const ov = document.createElement('div');
+  ov.className='poster-ov'; ov.id='posterOv';
+  ov.innerHTML = `
+    <img src="${url}" alt="我的古人档案" />
+    <div class="poster-tip">手机上长按图片即可保存到相册</div>
+    <div class="poster-btns">
+      <button class="btn sm" onclick="downloadPoster('${url}')">下载图片</button>
+      <button class="btn sm" onclick="document.getElementById('posterOv').remove()">关闭</button>
+    </div>`;
+  document.body.appendChild(ov);
+}
+function downloadPoster(url){
+  const a = document.createElement('a');
+  a.href = url; a.download = 'guren-archive.png';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('已保存，若手机未响应请长按图片');
+}
+function rr(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function wrapText(ctx,text,x,y,maxW,lh,font,color,align){
+  ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align || 'left';
+  let line = '', lines = [];
+  for(const ch of text){
+    if(ctx.measureText(line+ch).width > maxW && line){ lines.push(line); line = ch; }
+    else line += ch;
+  }
+  if(line) lines.push(line);
+  lines.forEach((l,i)=> ctx.fillText(l, x, y + i*lh));
+  return lines.length;
+}
+function drawPoster(){
+  const r = st.result;
+  const W = 1080, H = 1620;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const c = cv.getContext('2d');
+
+  // 底
+  const g = c.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,'#f7f1e5'); g.addColorStop(.55,'#f2e9da'); g.addColorStop(1,'#eaddc8');
+  c.fillStyle = g; c.fillRect(0,0,W,H);
+
+  // 细纹
+  c.strokeStyle = 'rgba(120,100,70,.06)'; c.lineWidth = 1;
+  for(let y=0;y<H;y+=4){ c.beginPath(); c.moveTo(0,y); c.lineTo(W,y); c.stroke(); }
+
+  // 边框
+  c.strokeStyle = 'rgba(120,95,60,.35)'; c.lineWidth = 2;
+  c.strokeRect(46,46,W-92,H-92);
+  c.strokeStyle = 'rgba(120,95,60,.16)';
+  c.strokeRect(60,60,W-120,H-120);
+
+  // 顶部品牌
+  c.fillStyle = '#8f6c3f';
+  c.font = '600 26px "Noto Serif SC", serif';
+  c.textAlign = 'left';
+  c.fillText('古 人 图 鉴', 110, 148);
+  c.font = '300 17px "Noto Sans SC", sans-serif';
+  c.fillStyle = 'rgba(70,64,54,.55)';
+  c.fillText('FIGURE  ATLAS  ·  ANCIENT  ARCHIVE', 110, 184);
+
+  // 朱印
+  c.fillStyle = '#b03f2d';
+  rr(c, W-190, 108, 84, 84, 8); c.fill();
+  c.fillStyle = '#fff5e9'; c.font = '700 26px "Noto Serif SC", serif'; c.textAlign='center';
+  c.fillText('古', W-148, 146); c.fillText('鉴', W-148, 178);
+
+  // 标题
+  c.textAlign = 'left';
+  c.fillStyle = 'rgba(70,64,54,.6)';
+  c.font = '300 22px "Noto Sans SC", sans-serif';
+  c.fillText('我 的 古 人 档 案', 110, 290);
+
+  // 人物名（竖排）
+  const name = r.figure.name;
+  c.fillStyle = '#211f1b';
+  c.font = '900 104px "Noto Serif SC", serif';
+  c.textAlign = 'center';
+  const nx = W - 250;
+  for(let i=0;i<name.length;i++){
+    c.fillText(name[i], nx, 470 + i*116);
+  }
+
+  // 匹配度
+  c.textAlign = 'left';
+  c.fillStyle = '#b03f2d';
+  c.font = '900 92px "Noto Serif SC", serif';
+  c.fillText(r.sim + '%', 110, 480);
+  c.fillStyle = 'rgba(70,64,54,.6)';
+  c.font = '400 20px "Noto Sans SC", sans-serif';
+  c.fillText('与你的选择相近程度', 112, 516);
+
+  // 朝代
+  c.fillStyle = 'rgba(50,46,40,.75)';
+  c.font = '400 24px "Noto Serif SC", serif';
+  c.fillText(r.figure.era, 112, 566);
+
+  // 标签
+  let tx = 112, ty = 616;
+  c.font = '400 21px "Noto Sans SC", sans-serif';
+  r.tags.forEach(t=>{
+    const w = c.measureText(t).width + 38;
+    if(tx + w > W-130){ tx = 112; ty += 56; }
+    c.strokeStyle = 'rgba(120,95,60,.35)'; c.lineWidth = 1;
+    rr(c, tx, ty, w, 44, 22); c.stroke();
+    c.fillStyle = '#4a463f';
+    c.fillText(t, tx+19, ty+30);
+    tx += w + 12;
+  });
+
+  // 一句定义
+  c.fillStyle = 'rgba(33,31,27,.9)';
+  wrapText(c, '「' + r.figure.def + '」', 112, 760, W-260, 46, '400 30px "Noto Serif SC", serif', 'rgba(33,31,27,.9)');
+
+  // 分割
+  c.strokeStyle = 'rgba(120,95,60,.28)'; c.beginPath(); c.moveTo(110, 900); c.lineTo(W-110, 900); c.stroke();
+
+  // 四维
+  c.fillStyle = 'rgba(70,64,54,.55)';
+  c.font = '300 20px "Noto Sans SC", sans-serif';
+  c.fillText('八 维 中 最 突 出 的 四 项', 112, 952);
+
+  const top4 = r.dims.slice(0,4);
+  top4.forEach((d,i)=>{
+    const y = 1010 + i*92;
+    c.fillStyle = 'rgba(50,46,40,.85)';
+    c.font = '600 26px "Noto Serif SC", serif';
+    c.fillText(d.n, 112, y);
+    c.fillStyle = 'rgba(70,64,54,.5)';
+    c.font = '300 18px "Noto Sans SC", sans-serif';
+    c.fillText(d.good, 112, y+26);
+    // bar
+    const bx = 300, bw = 620;
+    c.fillStyle = 'rgba(120,95,60,.16)';
+    rr(c,bx,y-22,bw,12,6); c.fill();
+    c.fillStyle = i===0 ? '#a2462f' : '#a9855b';
+    rr(c,bx,y-22,Math.max(bw*d.v/100, 14),12,6); c.fill();
+    c.fillStyle = 'rgba(50,46,40,.6)';
+    c.font = '600 20px "Noto Serif SC", serif';
+    c.textAlign='right'; c.fillText(d.v, W-112, y-4); c.textAlign='left';
+  });
+
+  // 底部区
+  c.strokeStyle = 'rgba(120,95,60,.28)'; c.beginPath(); c.moveTo(110, 1400); c.lineTo(W-110, 1400); c.stroke();
+
+  c.fillStyle = 'rgba(33,31,27,.82)';
+  c.font = '400 26px "Noto Serif SC", serif';
+  c.fillText(CFG.posterNote, 112, 1458);
+
+  c.fillStyle = 'rgba(70,64,54,.55)';
+  c.font = '300 19px "Noto Sans SC", sans-serif';
+  c.fillText('客服微信：' + CFG.wechat, 112, 1500);
+  c.fillText('12 道题 · 12 位人物 · 8 个维度｜趣味测试，非心理诊断', 112, 1536);
+
+  c.textAlign='right';
+  c.fillStyle = 'rgba(120,95,60,.75)';
+  c.font = '300 18px "Noto Sans SC", sans-serif';
+  c.fillText(CFG.brand, W-112, 1536);
+  c.textAlign='left';
+
+  return cv;
+}
+
+/* ================= 后台 ================= */
+function viewAdmin(){
+  st.view='admin';
+  const authed = sessionStorage.getItem('gr_admin')==='1';
+  if(!authed){
+    app.innerHTML = `
+      <div class="adm">
+        <div class="kicker">Admin</div>
+        <h2>管理后台</h2>
+        <p class="muted">用于设置价格、客服微信，批量生成兑换码。默认口令：<span class="mono">9900</span></p>
+        <div class="card" style="margin-top:16px">
+          <div class="field"><label>管理口令</label><input id="admPass" type="password" placeholder="请输入口令" /></div>
+          <button class="btn" onclick="admLogin()">进入</button>
+        </div>
+        <div class="backline"><span class="link" onclick="go('#/')">返回首页</span></div>
+      </div>`;
+    return;
+  }
+  const codes = [];
+  const n0 = Math.max(1, CFG.seq);
+  for(let i=n0;i<n0+8;i++) codes.push(makeCode(i));
+  app.innerHTML = `
+    <div class="adm">
+      <div class="kicker">Admin</div>
+      <h2>管理后台</h2>
+      <p class="muted">所有设置仅保存在本机浏览器，换设备需重新设置。改完记得点保存。</p>
+
+      <div class="card" style="margin-top:16px">
+        <div class="grid2">
+          <div class="field"><label>品牌名</label><input id="c_brand" value="${esc(CFG.brand)}" /></div>
+          <div class="field"><label>价格（元）</label><input id="c_price" value="${esc(CFG.price)}" /></div>
+        </div>
+        <div class="field"><label>客服微信</label><input id="c_wechat" value="${esc(CFG.wechat)}" /></div>
+        <div class="field"><label>海报底部引流文案</label><input id="c_note" value="${esc(CFG.posterNote)}" /></div>
+        <div class="field"><label>兑换码密钥（改后旧码全部失效）</label><input id="c_secret" value="${esc(CFG.secret)}" /></div>
+        <button class="btn" onclick="admSave()">保存设置</button>
+      </div>
+
+      <div class="sec-title">兑换码</div>
+      <div class="card">
+        <p class="muted" style="margin:0 0 12px">按序号生成，无需联网校验。卖出一份就把一个码发给买家，用完的在纸上划掉即可。</p>
+        <div class="grid2" style="margin-bottom:12px">
+          <div class="field" style="margin:0"><label>起始序号</label><input id="c_seq" value="${CFG.seq}" /></div>
+          <div class="field" style="margin:0"><label>生成数量</label><input id="c_num" value="5" /></div>
+        </div>
+        <button class="btn ghost" onclick="admGen()">生成并列出</button>
+        <div class="code-list" id="codeList">
+          ${codes.map(cd=>`<div class="code-row"><span class="k">${cd}</span><span class="u">待售</span></div>`).join('')}
+        </div>
+        <div style="height:12px"></div>
+        <button class="btn ghost" onclick="admCopyAll()">复制全部显示的码</button>
+      </div>
+
+      <div class="sec-title">其它</div>
+      <div class="card">
+        <p class="muted" style="margin:0 0 12px">试用码 <span class="mono">${DEMO_CODE}</span>：可让客户免费看一次完整档案，做效果演示用。</p>
+        <button class="btn ghost" onclick="admReset()">清除本机解锁记录 / 缓存</button>
+      </div>
+
+      <div class="backline">
+        <span class="link" onclick="go('#/')">返回首页</span>
+        <span class="link" onclick="sessionStorage.removeItem('gr_admin');viewAdmin()">退出后台</span>
+      </div>
+      <div class="foot">
+        单文件离线版：兑换码无法真正"一次性作废"，也无法统计买家。若要做成规模化售卖，建议后续接一个后端或收款页做码核销。
+      </div>
+    </div>`;
+  window.scrollTo(0,0);
+}
+function admLogin(){
+  const v = document.getElementById('admPass').value.trim();
+  if(v === ADMIN_PASS){ sessionStorage.setItem('gr_admin','1'); viewAdmin(); }
+  else toast('口令不正确');
+}
+function admSave(){
+  CFG.brand = document.getElementById('c_brand').value.trim() || CFG_DEFAULT.brand;
+  CFG.price = document.getElementById('c_price').value.trim() || CFG_DEFAULT.price;
+  CFG.wechat = document.getElementById('c_wechat').value.trim() || CFG_DEFAULT.wechat;
+  CFG.posterNote = document.getElementById('c_note').value.trim() || CFG_DEFAULT.posterNote;
+  CFG.secret = document.getElementById('c_secret').value.trim() || CFG_DEFAULT.secret;
+  saveCfg(CFG);
+  toast('已保存');
+  viewAdmin();
+}
+function admGen(){
+  const start = parseInt(document.getElementById('c_seq').value,10) || 1;
+  const num = Math.min(50, Math.max(1, parseInt(document.getElementById('c_num').value,10) || 5));
+  const list = [];
+  for(let i=start;i<start+num;i++) list.push(makeCode(i));
+  const box = document.getElementById('codeList');
+  box.innerHTML = list.map(cd=>`<div class="code-row"><span class="k">${cd}</span><span class="u">待售</span></div>`).join('');
+  CFG.seq = start + num; saveCfg(CFG);
+  document.getElementById('c_seq').value = CFG.seq;
+  toast('已生成 ' + num + ' 个，下次从 ' + CFG.seq + ' 开始');
+}
+function admCopyAll(){
+  const codes = [...document.querySelectorAll('#codeList .k')].map(e=>e.textContent);
+  copyText(codes.join('\n'));
+}
+function admReset(){
+  try{ localStorage.removeItem(LS_UNLOCK); localStorage.removeItem(LS_LAST); }catch(e){}
+  toast('已清除');
+}
+
+/* ================= 路由 ================= */
+function go(hash){
+  if(location.hash === hash){ route(); } else { location.hash = hash; }
+}
+function route(){
+  const h = location.hash || '#/';
+  if(h === '#/quiz'){ st.qi = st.qi<0?0:st.qi; if(!st.answers || !st.answers.length) st.answers = new Array(QUESTIONS.length).fill(null); viewQuiz(); }
+  else if(h === '#/step'){ viewStep(); }
+  else if(h === '#/loading'){ runCompute(); }
+  else if(h === '#/result'){
+    if(!st.result){
+      const saved = (()=>{ try{ return JSON.parse(localStorage.getItem(LS_LAST)||'null'); }catch(e){ return null; } })();
+      if(saved && saved.answers && saved.answers.length){
+        st.gender = saved.gender || 'all';
+        st.answers = saved.answers;
+        st.result = computeResult();
+        viewResult();
+      } else { go('#/'); }
+    } else viewResult();
+  }
+  else if(h === '#/admin'){ viewAdmin(); }
+  else { viewHome(); }
+}
+window.addEventListener('hashchange', route);
+document.addEventListener('DOMContentLoaded', route);
+if(document.readyState !== 'loading') route();
+</script>
+</body>
+</html>
