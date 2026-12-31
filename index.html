@@ -542,11 +542,13 @@ const LS_LAST = 'gr_last_v1';
 const LS_GATE = 'gr_pass_v1';
 
 /* ---------- 访问码校验 ---------- */
+/* 只记「已通过」，不记是哪个码：
+   这样你以后换新访问码，已经进来过的老客户不会被踢出去。 */
 function gateOk(){
-  try{ return localStorage.getItem(LS_GATE) === SITE.pass; }catch(e){ return false; }
+  try{ return localStorage.getItem(LS_GATE) === '1'; }catch(e){ return false; }
 }
 function setGateOk(){
-  try{ localStorage.setItem(LS_GATE, SITE.pass); }catch(e){}
+  try{ localStorage.setItem(LS_GATE, '1'); }catch(e){}
 }
 function normPass(s){
   return String(s || '').trim().replace(/\s/g, '');
