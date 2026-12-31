@@ -84,6 +84,18 @@
   .muted{color:var(--ink-3);font-size:12.5px;line-height:1.75}
   .serif{font-family:var(--serif)}
 
+  /* ===== 访问验证 ===== */
+  .gate{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:32px 0 40px}
+  .gate .g-top{display:flex;align-items:center;gap:14px;margin-bottom:30px}
+  .gate .g-top .who{font-size:11px;letter-spacing:.16em;color:var(--ink-3)}
+  .gate .g-top .who b{display:block;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:.1em;color:var(--ink);margin-bottom:2px}
+  .gate h1{font-family:var(--serif);font-size:30px;font-weight:900;letter-spacing:.14em;margin:0 0 12px}
+  .gate .g-lead{font-size:13.5px;line-height:1.95;color:var(--ink-2);margin:0 0 24px}
+  .gate .card{padding:22px 18px}
+  .gate .field input{letter-spacing:.28em;font-family:var(--serif);text-align:center;font-size:19px;padding:15px 14px}
+  .gate .g-note{margin:12px 0 0}
+  .gate .g-foot{margin-top:26px;text-align:center;font-size:11px;color:var(--ink-3);line-height:1.9}
+
   /* ===== 首页 ===== */
   .hero{padding:34px 0 8px}
   .hero-top{display:flex;align-items:center;gap:12px;margin-bottom:26px}
@@ -297,9 +309,6 @@
   .poster-ov .btn.sm{background:#f5eddf;color:#211f1b}
 
   /* 后台 */
-  .adm{padding:24px 0}
-  .adm h2{font-family:var(--serif);font-size:20px;margin:0 0 6px}
-  .adm .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;letter-spacing:.06em}
   .code-list{margin-top:10px;display:grid;gap:8px;max-height:220px;overflow:auto}
   .code-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:10px;background:var(--paper-2);font-size:13px}
   .code-row .k{font-family:ui-monospace,Menlo,monospace;letter-spacing:.1em}
@@ -522,63 +531,25 @@ const QUESTIONS = [
         {t:'有分寸，也有心', w:{ren:1,mou:2}} ]}
 ];
 
-/* ---------- 配置（可在后台修改，存本地） ---------- */
-const LS_CFG = 'gr_cfg_v1';
-const LS_UNLOCK = 'gr_unlock_v1';
-const LS_LAST = 'gr_last_v1';
-const ADMIN_PASS = '9900';
-const DEMO_CODE = 'DEMO888';
-const CFG_DEFAULT = {
-  brand:'古人图鉴',
-  price:'9.9',
-  wechat:'请在后台上架前填写微信号',
-  posterNote:'微信搜索公众号 · 获取完整档案',
-  secret:'GR2026ATLAS',
-  seq:1
+/* ---------- 站点配置：只改这三行就够了 ---------- */
+const SITE = {
+  brand: '古人图鉴',                  // 品牌名，页面上显示
+  pass:  '8899',                      // 访问码，卖给谁就发给谁
+  note:  '小红书同名账号 · 古人图鉴'    // 海报最底部那一行（可换成你的小红书号）
 };
 
-function loadCfg(){
-  try{
-    const raw = localStorage.getItem(LS_CFG);
-    if(!raw) return {...CFG_DEFAULT};
-    return {...CFG_DEFAULT, ...JSON.parse(raw)};
-  }catch(e){ return {...CFG_DEFAULT}; }
-}
-function saveCfg(c){
-  try{ localStorage.setItem(LS_CFG, JSON.stringify(c)); }catch(e){}
-}
-let CFG = loadCfg();
+const LS_LAST = 'gr_last_v1';
+const LS_GATE = 'gr_pass_v1';
 
-/* ---------- 兑换码：本地算法校验，无需联网 ---------- */
-const ALPHA = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-function hash32(str){
-  let h = 2166136261;
-  for(let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = (h*16777619)>>>0; }
-  return h>>>0;
+/* ---------- 访问码校验 ---------- */
+function gateOk(){
+  try{ return localStorage.getItem(LS_GATE) === SITE.pass; }catch(e){ return false; }
 }
-function check4(n){
-  const h = hash32(CFG.secret + '#' + n);
-  let s = '';
-  for(let i=0;i<4;i++){ s += ALPHA[(h >>> (i*5)) & 31]; }
-  return s;
+function setGateOk(){
+  try{ localStorage.setItem(LS_GATE, SITE.pass); }catch(e){}
 }
-function makeCode(n){
-  return 'GR' + String(n).padStart(4,'0') + '-' + check4(n);
-}
-function verifyCode(input){
-  const code = String(input||'').trim().toUpperCase().replace(/\s/g,'');
-  if(!code) return false;
-  if(code === DEMO_CODE) return true;
-  const m = code.match(/^GR(\d{1,6})-([0-9A-Z]{4})$/);
-  if(!m) return false;
-  const n = parseInt(m[1],10);
-  return check4(n) === m[2];
-}
-function isUnlocked(){
-  try{ return localStorage.getItem(LS_UNLOCK) === '1'; }catch(e){ return false; }
-}
-function setUnlocked(){
-  try{ localStorage.setItem(LS_UNLOCK,'1'); }catch(e){}
+function normPass(s){
+  return String(s || '').trim().replace(/\s/g, '');
 }
 
 /* ---------- 状态 ---------- */
@@ -604,7 +575,7 @@ function viewHome(){
     <div class="hero">
       <div class="hero-top">
         ${sealHTML()}
-        <div class="who"><b>${esc(CFG.brand)}</b>FIGURE ATLAS · ANCIENT ARCHIVE</div>
+        <div class="who"><b>${esc(SITE.brand)}</b>FIGURE ATLAS · ANCIENT ARCHIVE</div>
       </div>
       <h1 class="title">从古人的故事里<br>看见<em>你自己的样子</em></h1>
       <p class="lead">12 道题，对应 12 位历史人物与 8 个选择维度。没有标准答案，也不用成为谁的翻版——只看看，隔着千年，谁和你最像。</p>
@@ -616,7 +587,7 @@ function viewHome(){
       </div>
       <div class="startbox">
         <button class="btn" onclick="startTest()">开始测试 · 生成我的古人档案</button>
-        <div class="hintline">免费出人物与八维；完整解读可解锁</div>
+        <div class="hintline">一次访问，完整档案全部展开</div>
       </div>
 
       <div class="sec-title">测试说明</div>
@@ -650,8 +621,8 @@ function viewHome(){
       </div>
 
       <div class="foot">
-        <div>${esc(CFG.brand)} · 趣味测试，非心理诊断</div>
-        <div style="margin-top:6px"><a onclick="go('#/admin')">管理后台</a></div>
+        <div>${esc(SITE.brand)} · 趣味测试，非心理诊断</div>
+        <div style="margin-top:6px">内容由 AI 辅助创作，人工校订</div>
       </div>
     </div>`;
   window.scrollTo(0,0);
@@ -699,7 +670,7 @@ function viewQuiz(){
   const pct = Math.round(((st.qi) / QUESTIONS.length) * 100);
   app.innerHTML = `
     <div class="q-top">
-      <div class="q-meta"><span>第 <b>${String(st.qi+1).padStart(2,'0')}</b> / ${QUESTIONS.length} 题</span><span>${esc(CFG.brand)}</span></div>
+      <div class="q-meta"><span>第 <b>${String(st.qi+1).padStart(2,'0')}</b> / ${QUESTIONS.length} 题</span><span>${esc(SITE.brand)}</span></div>
       <div class="bar"><i style="width:${Math.max(pct,4)}%"></i></div>
     </div>
     <div class="q-body">
@@ -787,13 +758,6 @@ function viewResult(){
   st.view='result';
   const r = st.result;
   if(!r){ go('#/'); return; }
-  const unlocked = isUnlocked();
-
-  const lockedBlock = (inner, note) => unlocked ? inner : `
-    <div class="lockwrap">
-      <div class="blur">${inner}</div>
-      <div class="veil"><div class="lockico">锁</div><div>解锁后展开</div><em>${note}</em></div>
-    </div>`;
 
   app.innerHTML = `
     <div class="res-head">
@@ -811,7 +775,7 @@ function viewResult(){
     <!-- 01 -->
     <div class="chapter">
       <div class="ch-h"><span class="n">01</span><h3>你身上值得看见的部分</h3></div>
-      ${lockedBlock(`<p class="body-p">${esc(r.figure.bio)}</p>`, '完整人物画像')}
+      <p class="body-p">${esc(r.figure.bio)}</p>
     </div>
 
     <!-- 02 -->
@@ -831,51 +795,37 @@ function viewResult(){
     <!-- 03 -->
     <div class="chapter">
       <div class="ch-h"><span class="n">03</span><h3>从你的选择，看见你的亮点</h3></div>
-      ${lockedBlock(`
-        <div class="points">${r.figure.points.map(p=>`<div class="pt"><span class="dot"></span><span>${esc(p)}</span></div>`).join('')}</div>
-        <div class="rest">${esc(r.figure.rest)}</div>`, '3 个具体长处 + 一句留白提醒')}
+      <div class="points">${r.figure.points.map(p=>`<div class="pt"><span class="dot"></span><span>${esc(p)}</span></div>`).join('')}</div>
+      <div class="rest">${esc(r.figure.rest)}</div>
     </div>
 
     <!-- 04 -->
     <div class="chapter">
       <div class="ch-h"><span class="n">04</span><h3>现实中的你</h3><span class="note">互动方式</span></div>
-      ${lockedBlock(`<p class="body-p">${esc(r.figure.social)}</p>`, '你在关系与团队里的样子')}
+      <p class="body-p">${esc(r.figure.social)}</p>
     </div>
 
     <!-- 05 -->
     <div class="chapter">
       <div class="ch-h"><span class="n">05</span><h3>把这份力量留给自己</h3><span class="note">长处也需要留白</span></div>
-      ${lockedBlock(`
-        <ul class="num-list" style="margin:0">
-          <li>先认出自己的长处，再谈修正。${esc(r.dims[0].n)}型的人最容易把它当成义务。</li>
-          <li>把「必须我来」换成「谁更合适」，每周至少一次。</li>
-          <li>给自己留一个不产出、不评价的时段，长度不重要，稳定更重要。</li>
-        </ul>`, '三条照顾自己的小建议')}
+      <ul class="num-list" style="margin:0">
+        <li>先认出自己的长处，再谈修正。${esc(r.dims[0].n)}型的人最容易把它当成义务。</li>
+        <li>把「必须我来」换成「谁更合适」，每周至少一次。</li>
+        <li>给自己留一个不产出、不评价的时段，长度不重要，稳定更重要。</li>
+      </ul>
     </div>
 
     <!-- 06 -->
     <div class="chapter">
       <div class="ch-h"><span class="n">06</span><h3>给你的三句话</h3><span class="note">原创寄语</span></div>
-      ${lockedBlock(`<div class="wish">${r.figure.wishes.map(w=>`<div>${esc(w)}</div>`).join('')}</div>`, '三句只写给你看的话')}
+      <div class="wish">${r.figure.wishes.map(w=>`<div>${esc(w)}</div>`).join('')}</div>
     </div>
 
     <!-- 相近人物 -->
     <div class="chapter">
       <div class="ch-h"><span class="n">07</span><h3>与你气质相近的另外几位</h3></div>
-      ${unlocked
-        ? `<div class="similar">${r.similar.map(s=>`<div class="sim-row"><span class="s-n">${esc(s.f.name)}</span><span class="s-v">${esc(s.f.era)} · ${s.sim}%</span></div>`).join('')}</div>`
-        : `<div class="lockwrap"><div class="blur"><div class="similar">${r.similar.map(s=>`<div class="sim-row"><span class="s-n">${esc(s.f.name)}</span><span class="s-v">${esc(s.f.era)} · ${s.sim}%</span></div>`).join('')}</div></div>
-           <div class="veil"><div class="lockico">锁</div><div>解锁后揭晓</div><em>还有 ${r.similar.length} 位</em></div></div>`}
+      <div class="similar">${r.similar.map(s=>`<div class="sim-row"><span class="s-n">${esc(s.f.name)}</span><span class="s-v">${esc(s.f.era)} · ${s.sim}%</span></div>`).join('')}</div>
     </div>
-
-    ${unlocked ? '' : `
-    <div class="unlock-card">
-      <h4>解锁完整档案</h4>
-      <p>含人物小传、3 个具体亮点、关系中的你、留白建议、三句寄语，以及 3 位相近人物。<br>一次解锁，本机永久可看。</p>
-      <div class="price">¥${esc(CFG.price)}<small>完整档案</small></div>
-      <div style="height:14px"></div>
-      <button class="btn gold" onclick="openUnlock()">输入兑换码 / 获取兑换码</button>
-    </div>`}
 
     <div class="res-actions">
       <button class="btn ghost sm" style="width:100%" onclick="showPoster()">生成分享海报</button>
@@ -890,51 +840,6 @@ function viewResult(){
   window.scrollTo(0,0);
 }
 
-/* ================= 解锁弹窗 ================= */
-function openUnlock(){
-  const d = document.createElement('div');
-  d.className='modal'; d.id='unlockModal';
-  d.innerHTML = `
-    <div class="sheet">
-      <h3>解锁完整档案</h3>
-      <p class="sd">两种方式任选其一。解锁后本机永久可读，无需重复付费。</p>
-      <ul class="steps">
-        <li><b>1</b><span>添加客服微信，转账 ¥${esc(CFG.price)}，注明"古人图鉴"。</span></li>
-        <li><b>2</b><span>收到一串兑换码（形如 GR0001-XXXX）。</span></li>
-        <li><b>3</b><span>在下方输入兑换码，点解锁，立即展开全部章节。</span></li>
-      </ul>
-      <div class="wxtag" style="margin-bottom:16px">
-        <div><div style="font-size:11px;color:var(--ink-3);letter-spacing:.1em">客服微信</div><b>${esc(CFG.wechat)}</b></div>
-        <button class="btn sm ghost" onclick="copyText('${esc(CFG.wechat)}')">复制</button>
-      </div>
-      <div class="field">
-        <label>兑换码</label>
-        <div class="code-line">
-          <input id="codeInput" placeholder="GR0000-XXXX" autocomplete="off" />
-          <button class="btn sm" style="background:var(--ink)" onclick="tryUnlock()">解锁</button>
-        </div>
-      </div>
-      <p class="muted">兑换码区分大小写不敏感，请勿加空格。若提示无效，请联系客服补发。</p>
-      <div style="height:12px"></div>
-      <button class="btn ghost" onclick="closeModal()">先看看免费部分</button>
-    </div>`;
-  document.body.appendChild(d);
-  d.addEventListener('click', e=>{ if(e.target===d) closeModal(); });
-  setTimeout(()=>{ const i=document.getElementById('codeInput'); if(i) i.focus(); }, 220);
-}
-function closeModal(){ const m=document.getElementById('unlockModal'); if(m) m.remove(); }
-function tryUnlock(){
-  const v = document.getElementById('codeInput').value;
-  if(!v.trim()){ toast('请输入兑换码'); return; }
-  if(verifyCode(v)){
-    setUnlocked();
-    closeModal();
-    toast('解锁成功，档案已展开');
-    setTimeout(()=> viewResult(), 260);
-  }else{
-    toast('兑换码无效，请核对后重试');
-  }
-}
 function copyText(t){
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(t).then(()=>toast('已复制'), ()=>fallbackCopy(t));
@@ -1015,7 +920,7 @@ function drawPoster(){
   c.fillStyle = '#8f6c3f';
   c.font = '600 26px "Noto Serif SC", serif';
   c.textAlign = 'left';
-  c.fillText('古 人 图 鉴', 110, 148);
+  c.fillText(SITE.brand.split('').join('  '), 110, 148);
   c.font = '300 17px "Noto Sans SC", sans-serif';
   c.fillStyle = 'rgba(70,64,54,.55)';
   c.fillText('FIGURE  ATLAS  ·  ANCIENT  ARCHIVE', 110, 184);
@@ -1106,132 +1011,73 @@ function drawPoster(){
 
   c.fillStyle = 'rgba(33,31,27,.82)';
   c.font = '400 26px "Noto Serif SC", serif';
-  c.fillText(CFG.posterNote, 112, 1458);
+  c.fillText(SITE.note, 112, 1458);
 
   c.fillStyle = 'rgba(70,64,54,.55)';
   c.font = '300 19px "Noto Sans SC", sans-serif';
-  c.fillText('客服微信：' + CFG.wechat, 112, 1500);
+  c.fillText('想看自己的那一份？向发图的人要访问码', 112, 1500);
   c.fillText('12 道题 · 12 位人物 · 8 个维度｜趣味测试，非心理诊断', 112, 1536);
 
   c.textAlign='right';
   c.fillStyle = 'rgba(120,95,60,.75)';
   c.font = '300 18px "Noto Sans SC", sans-serif';
-  c.fillText(CFG.brand, W-112, 1536);
+  c.fillText(SITE.brand, W-112, 1536);
   c.textAlign='left';
 
   return cv;
-}
-
-/* ================= 后台 ================= */
-function viewAdmin(){
-  st.view='admin';
-  const authed = sessionStorage.getItem('gr_admin')==='1';
-  if(!authed){
-    app.innerHTML = `
-      <div class="adm">
-        <div class="kicker">Admin</div>
-        <h2>管理后台</h2>
-        <p class="muted">用于设置价格、客服微信，批量生成兑换码。默认口令：<span class="mono">9900</span></p>
-        <div class="card" style="margin-top:16px">
-          <div class="field"><label>管理口令</label><input id="admPass" type="password" placeholder="请输入口令" /></div>
-          <button class="btn" onclick="admLogin()">进入</button>
-        </div>
-        <div class="backline"><span class="link" onclick="go('#/')">返回首页</span></div>
-      </div>`;
-    return;
-  }
-  const codes = [];
-  const n0 = Math.max(1, CFG.seq);
-  for(let i=n0;i<n0+8;i++) codes.push(makeCode(i));
-  app.innerHTML = `
-    <div class="adm">
-      <div class="kicker">Admin</div>
-      <h2>管理后台</h2>
-      <p class="muted">所有设置仅保存在本机浏览器，换设备需重新设置。改完记得点保存。</p>
-
-      <div class="card" style="margin-top:16px">
-        <div class="grid2">
-          <div class="field"><label>品牌名</label><input id="c_brand" value="${esc(CFG.brand)}" /></div>
-          <div class="field"><label>价格（元）</label><input id="c_price" value="${esc(CFG.price)}" /></div>
-        </div>
-        <div class="field"><label>客服微信</label><input id="c_wechat" value="${esc(CFG.wechat)}" /></div>
-        <div class="field"><label>海报底部引流文案</label><input id="c_note" value="${esc(CFG.posterNote)}" /></div>
-        <div class="field"><label>兑换码密钥（改后旧码全部失效）</label><input id="c_secret" value="${esc(CFG.secret)}" /></div>
-        <button class="btn" onclick="admSave()">保存设置</button>
-      </div>
-
-      <div class="sec-title">兑换码</div>
-      <div class="card">
-        <p class="muted" style="margin:0 0 12px">按序号生成，无需联网校验。卖出一份就把一个码发给买家，用完的在纸上划掉即可。</p>
-        <div class="grid2" style="margin-bottom:12px">
-          <div class="field" style="margin:0"><label>起始序号</label><input id="c_seq" value="${CFG.seq}" /></div>
-          <div class="field" style="margin:0"><label>生成数量</label><input id="c_num" value="5" /></div>
-        </div>
-        <button class="btn ghost" onclick="admGen()">生成并列出</button>
-        <div class="code-list" id="codeList">
-          ${codes.map(cd=>`<div class="code-row"><span class="k">${cd}</span><span class="u">待售</span></div>`).join('')}
-        </div>
-        <div style="height:12px"></div>
-        <button class="btn ghost" onclick="admCopyAll()">复制全部显示的码</button>
-      </div>
-
-      <div class="sec-title">其它</div>
-      <div class="card">
-        <p class="muted" style="margin:0 0 12px">试用码 <span class="mono">${DEMO_CODE}</span>：可让客户免费看一次完整档案，做效果演示用。</p>
-        <button class="btn ghost" onclick="admReset()">清除本机解锁记录 / 缓存</button>
-      </div>
-
-      <div class="backline">
-        <span class="link" onclick="go('#/')">返回首页</span>
-        <span class="link" onclick="sessionStorage.removeItem('gr_admin');viewAdmin()">退出后台</span>
-      </div>
-      <div class="foot">
-        单文件离线版：兑换码无法真正"一次性作废"，也无法统计买家。若要做成规模化售卖，建议后续接一个后端或收款页做码核销。
-      </div>
-    </div>`;
-  window.scrollTo(0,0);
-}
-function admLogin(){
-  const v = document.getElementById('admPass').value.trim();
-  if(v === ADMIN_PASS){ sessionStorage.setItem('gr_admin','1'); viewAdmin(); }
-  else toast('口令不正确');
-}
-function admSave(){
-  CFG.brand = document.getElementById('c_brand').value.trim() || CFG_DEFAULT.brand;
-  CFG.price = document.getElementById('c_price').value.trim() || CFG_DEFAULT.price;
-  CFG.wechat = document.getElementById('c_wechat').value.trim() || CFG_DEFAULT.wechat;
-  CFG.posterNote = document.getElementById('c_note').value.trim() || CFG_DEFAULT.posterNote;
-  CFG.secret = document.getElementById('c_secret').value.trim() || CFG_DEFAULT.secret;
-  saveCfg(CFG);
-  toast('已保存');
-  viewAdmin();
-}
-function admGen(){
-  const start = parseInt(document.getElementById('c_seq').value,10) || 1;
-  const num = Math.min(50, Math.max(1, parseInt(document.getElementById('c_num').value,10) || 5));
-  const list = [];
-  for(let i=start;i<start+num;i++) list.push(makeCode(i));
-  const box = document.getElementById('codeList');
-  box.innerHTML = list.map(cd=>`<div class="code-row"><span class="k">${cd}</span><span class="u">待售</span></div>`).join('');
-  CFG.seq = start + num; saveCfg(CFG);
-  document.getElementById('c_seq').value = CFG.seq;
-  toast('已生成 ' + num + ' 个，下次从 ' + CFG.seq + ' 开始');
-}
-function admCopyAll(){
-  const codes = [...document.querySelectorAll('#codeList .k')].map(e=>e.textContent);
-  copyText(codes.join('\n'));
-}
-function admReset(){
-  try{ localStorage.removeItem(LS_UNLOCK); localStorage.removeItem(LS_LAST); }catch(e){}
-  toast('已清除');
 }
 
 /* ================= 路由 ================= */
 function go(hash){
   if(location.hash === hash){ route(); } else { location.hash = hash; }
 }
+function viewGate(){
+  st.view='gate';
+  app.innerHTML = `
+    <div class="gate">
+      <div class="g-top">
+        ${sealHTML()}
+        <div class="who"><b>${esc(SITE.brand)}</b>FIGURE ATLAS · PRIVATE ARCHIVE</div>
+      </div>
+      <div class="kicker">Access Only</div>
+      <h1>访问验证</h1>
+      <p class="g-lead">这是一份只对购买者开放的私人档案。<br>输入你拿到的访问码，就可以开始。</p>
+      <div class="card">
+        <div class="field" style="margin:0 0 14px">
+          <label>访问码</label>
+          <input id="gateInput" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="请输入访问码" />
+        </div>
+        <button class="btn" onclick="checkGate()">进入档案库</button>
+        <p class="muted g-note">忘记访问码？回到获取它的那条笔记或私信里找一下。通过一次后，这台设备不用再输。</p>
+      </div>
+      <div class="g-foot">
+        <div>${esc(SITE.brand)} · 趣味测试，非心理诊断</div>
+        <div style="margin-top:4px">内容由 AI 辅助创作，人工校订</div>
+      </div>
+    </div>`;
+  const inp = document.getElementById('gateInput');
+  if(inp){
+    inp.addEventListener('keydown', e=>{ if(e.key === 'Enter') checkGate(); });
+    setTimeout(()=> inp.focus(), 200);
+  }
+}
+
+function checkGate(){
+  const el = document.getElementById('gateInput');
+  const v = normPass(el ? el.value : '');
+  if(!v){ toast('请输入访问码'); return; }
+  if(v === normPass(SITE.pass)){
+    setGateOk();
+    toast('验证通过');
+    go('#/');
+  }else{
+    toast('访问码不对，请核对后再试');
+  }
+}
+
 function route(){
   const h = location.hash || '#/';
+  if(!gateOk()){ viewGate(); return; }
   if(h === '#/quiz'){ st.qi = st.qi<0?0:st.qi; if(!st.answers || !st.answers.length) st.answers = new Array(QUESTIONS.length).fill(null); viewQuiz(); }
   else if(h === '#/step'){ viewStep(); }
   else if(h === '#/loading'){ runCompute(); }
@@ -1246,7 +1092,6 @@ function route(){
       } else { go('#/'); }
     } else viewResult();
   }
-  else if(h === '#/admin'){ viewAdmin(); }
   else { viewHome(); }
 }
 window.addEventListener('hashchange', route);
